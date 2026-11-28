@@ -1,384 +1,548 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Personal homepage — projects, publications, and contact." />
-  <title>Your Name — Homepage</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shuheng Cao</title>
+<meta name="description" content="Shuheng Cao, undergraduate at UC San Diego working on LLM agents for medicine.">
+<meta property="og:title" content="Shuheng Cao">
+<meta property="og:description" content="Undergraduate at UC San Diego working on LLM agents for medicine.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070b0d'/%3E%3Cpath d='M32 13c11 0 19 8 19 18s-9 20-19 20-19-8-19-19 8-19 19-19z' fill='none' stroke='%23f2c94c' stroke-width='3'/%3E%3Cpath d='M30 17c10 0 17 7 17 15s-7 16-17 16-15-7-15-15 6-16 15-16z' fill='none' stroke='%234fd8e0' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: hero = statement + live "scan viewer"; below, a two-column section grid (sticky label | content). */
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --ink: #0f1a1f;
+  --muted: #56666e;
+  --faint: #8a989e;
+  --rule: #dce3e6;
+  --accent: #0b7480;          /* agent / prediction cyan, darkened for text */
+  --accent-wash: #e3f1f2;
+  --ref: #b07a00;             /* reference amber */
+  --viewer-bg: #070b0d;       /* the scan viewer is dark in both themes */
+  --viewer-ink: rgba(222, 236, 240, 0.82);
+  --viewer-dim: rgba(222, 236, 240, 0.5);
+  --viewer-ref: #f2c94c;
+  --viewer-pred: #4fd8e0;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1114; --surface: #111a1e; --ink: #e2eaed; --muted: #97a7ae; --faint: #6c7c83;
+    --rule: #202d33; --accent: #5fd3db; --accent-wash: #12262a; --ref: #f2c94c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1114; --surface: #111a1e; --ink: #e2eaed; --muted: #97a7ae; --faint: #6c7c83;
+  --rule: #202d33; --accent: #5fd3db; --accent-wash: #12262a; --ref: #f2c94c;
+  color-scheme: dark;
+}
 
-  <style>
-    :root{
-      --bg:#0b1020;
-      --card:#111a33;
-      --muted:#a7b1d6;
-      --text:#e9ecff;
-      --accent:#7aa2ff;
-      --accent2:#72f1b8;
-      --border: rgba(255,255,255,.10);
-      --shadow: 0 18px 50px rgba(0,0,0,.35);
-      --radius: 18px;
-      --max: 1040px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
-    }
-    *{ box-sizing:border-box; }
-    html,body{ height:100%; }
-    body{
-      margin:0;
-      font-family: var(--sans);
-      background: radial-gradient(1200px 700px at 20% 5%, rgba(122,162,255,.25), transparent 55%),
-                  radial-gradient(1100px 650px at 85% 10%, rgba(114,241,184,.18), transparent 55%),
-                  radial-gradient(900px 500px at 50% 100%, rgba(255,255,255,.08), transparent 55%),
-                  var(--bg);
-      color: var(--text);
-      line-height:1.55;
-    }
-    a{ color: inherit; text-decoration: none; }
-    a:hover{ opacity:.92; }
-    .wrap{ max-width: var(--max); margin: 0 auto; padding: 28px 18px 60px; }
-    .nav{
-      position: sticky; top:0; z-index:10;
-      background: rgba(11,16,32,.65);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner{
-      max-width: var(--max); margin:0 auto; padding: 12px 18px;
-      display:flex; align-items:center; justify-content:space-between; gap: 12px;
-    }
-    .brand{ display:flex; align-items:center; gap: 10px; font-weight: 700; letter-spacing:.2px; }
-    .dot{ width:10px; height:10px; border-radius:999px; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 18px rgba(122,162,255,.35); }
-    .links{ display:flex; gap: 14px; flex-wrap:wrap; justify-content:flex-end; }
-    .chip{
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .chip:hover{ border-color: rgba(122,162,255,.45); color: var(--text); }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16.5px/1.62 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 
-    .hero{ padding: 34px 0 18px; display:grid; grid-template-columns: 1.4fr .9fr; gap: 18px; align-items: stretch; }
-    @media (max-width: 880px){ .hero{ grid-template-columns: 1fr; } }
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
 
-    .card{
-      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-    }
-    .card-inner{ padding: 20px; }
-    .kicker{ color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .14em; }
-    h1{ margin: 10px 0 10px; font-size: 40px; line-height: 1.12; }
-    @media (max-width: 520px){ h1{ font-size: 34px; } }
-    .lead{ color: var(--muted); font-size: 16px; margin: 0 0 14px; }
+/* Top bar */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); }
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+}
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 58px; }
+.mark { font-family: var(--display); font-stretch: 118%; font-weight: 650; font-size: 1rem; color: var(--ink); letter-spacing: -0.01em; }
+.mark:hover { text-decoration: none; }
+.bar nav { display: flex; gap: 22px; font-size: 0.9rem; }
+.bar nav a { color: var(--muted); }
+.bar nav a:hover { color: var(--ink); text-decoration: none; }
 
-    .badges{ display:flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-    .badge{
-      font-family: var(--mono);
-      font-size: 12px;
-      color: rgba(233,236,255,.92);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(0,0,0,.15);
-    }
+/* Hero */
+.hero { padding-block: 64px 56px; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 56px; align-items: center; }
+.eyebrow { font: 500 0.74rem/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+.id { display: flex; align-items: center; gap: 20px; margin: 0 0 26px; }
+.id .eyebrow { margin: 0; line-height: 1.75; }
+.portrait {
+  width: 96px; height: 96px; flex: none; border-radius: 50%; object-fit: cover; background: var(--rule);
+  margin: 7px 0 7px 7px; /* keeps the outer ring inside the text column */
+  box-shadow: 0 0 0 1px var(--rule), 0 0 0 5px var(--bg), 0 0 0 6.5px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+h1 {
+  font-family: var(--display); font-stretch: 125%; font-weight: 680;
+  font-size: clamp(2.5rem, 5.4vw, 4.1rem); line-height: 1.02; letter-spacing: -0.025em;
+  margin: 0 0 22px; text-wrap: balance;
+}
+.thesis { font-size: clamp(1.2rem, 2vw, 1.42rem); line-height: 1.45; margin: 0 0 16px; max-width: 30ch; color: var(--ink); text-wrap: balance; }
+.bio { color: var(--muted); margin: 0 0 22px; max-width: 58ch; }
+.status { display: flex; align-items: center; gap: 10px; font: 500 0.82rem/1.4 var(--mono); color: var(--ink); margin: 0 0 26px; }
+.status i { width: 9px; height: 9px; background: var(--ref); display: inline-block; flex: none; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 6px; border: 1px solid var(--ink);
+  font: 500 0.88rem/1 var(--body); color: var(--bg); background: var(--ink);
+}
+.btn:hover { text-decoration: none; opacity: 0.88; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
+.btn.ghost:hover { border-color: var(--ink); opacity: 1; }
+.btn .mono { font-family: var(--mono); font-size: 0.82rem; }
 
-    .actions{ display:flex; gap: 10px; flex-wrap:wrap; margin-top: 14px; }
-    .btn{
-      display:inline-flex; align-items:center; justify-content:center;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(0,0,0,.16);
-      color: var(--text);
-      font-size: 14px;
-      gap: 8px;
-    }
-    .btn.primary{
-      background: linear-gradient(135deg, rgba(122,162,255,.25), rgba(114,241,184,.18));
-      border-color: rgba(122,162,255,.40);
-    }
-    .btn:hover{ transform: translateY(-1px); transition: .15s ease; }
+/* Scan viewer */
+.viewer-fig { margin: 0; }
+.viewer {
+  position: relative; width: 100%; max-width: 460px; aspect-ratio: 1 / 1; margin-left: auto;
+  background: var(--viewer-bg); border-radius: 10px; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--rule), 0 30px 60px -30px rgba(7, 11, 13, 0.55);
+}
+.viewer canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hud { position: absolute; font: 500 10.5px/1.5 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--viewer-ink); pointer-events: none; }
+.hud.tl { top: 14px; left: 16px; }
+.hud.tr { top: 14px; right: 16px; text-align: right; }
+.hud.bl { bottom: 14px; left: 16px; }
+.hud.br { bottom: 14px; right: 16px; text-align: right; }
+.hud .dim { color: var(--viewer-dim); }
+.hud .big { font-size: 15px; letter-spacing: 0.04em; color: var(--viewer-pred); font-variant-numeric: tabular-nums; }
+.key { display: flex; align-items: center; gap: 8px; }
+.key b { width: 16px; height: 2px; display: inline-block; }
+.key .r { background: var(--viewer-ref); }
+.key .p { background: var(--viewer-pred); }
+.corner { position: absolute; width: 14px; height: 14px; border-color: rgba(222, 236, 240, 0.28); border-style: solid; pointer-events: none; }
+.corner.a { top: 44px; left: 16px; border-width: 1px 0 0 1px; }
+.corner.b { top: 44px; right: 16px; border-width: 1px 1px 0 0; }
+.corner.c { bottom: 52px; left: 16px; border-width: 0 0 1px 1px; }
+.corner.d { bottom: 52px; right: 16px; border-width: 0 1px 1px 0; }
+.viewer-fig figcaption { max-width: 460px; margin: 12px 0 0 auto; font-size: 0.8rem; line-height: 1.5; color: var(--faint); }
 
-    .grid{
-      margin-top: 18px;
-      display:grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 14px;
-    }
-    .span-8{ grid-column: span 8; }
-    .span-4{ grid-column: span 4; }
-    .span-6{ grid-column: span 6; }
-    .span-12{ grid-column: span 12; }
-    @media (max-width: 880px){
-      .span-8,.span-4,.span-6{ grid-column: span 12; }
-    }
+/* Section grid */
+.sec { border-top: 1px solid var(--rule); padding-block: 52px; }
+.sec .wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; }
+.sec-label { align-self: start; position: sticky; top: 92px; }
+h2 { font-family: var(--display); font-stretch: 118%; font-weight: 650; font-size: 1.12rem; letter-spacing: -0.005em; margin: 0; }
+.sec-label p { font: 400 0.78rem/1.5 var(--mono); color: var(--faint); margin: 6px 0 0; }
+h3.sub { font: 500 0.74rem/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+h3.sub.gap { margin-top: 44px; }
 
-    .section-title{
-      display:flex; align-items:baseline; justify-content:space-between; gap: 10px;
-      margin: 0 0 10px;
-    }
-    h2{ margin: 0; font-size: 18px; }
-    .small{ color: var(--muted); font-size: 13px; }
+/* Research themes */
+.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.theme { border-top: 2px solid var(--ink); padding-top: 16px; }
+.theme h4 { font-family: var(--display); font-stretch: 110%; font-weight: 620; font-size: 1.04rem; line-height: 1.3; margin: 0 0 10px; text-wrap: balance; }
+.theme p { margin: 0 0 12px; color: var(--muted); font-size: 0.95rem; }
+.theme .refs { font: 400 0.78rem/1.6 var(--mono); color: var(--faint); margin: 0; }
 
-    .list{ margin: 0; padding-left: 18px; color: var(--muted); }
-    .list li{ margin: 6px 0; }
-    .list strong{ color: var(--text); font-weight: 600; }
+/* Publications */
+.pub { padding-block: 22px; border-bottom: 1px solid var(--rule); }
+.pub:first-of-type { padding-top: 0; }
+.pub h4 { font-family: var(--body); font-weight: 600; font-size: 1.06rem; line-height: 1.38; margin: 0 0 4px; text-wrap: balance; }
+.authors { margin: 0; font-size: 0.92rem; color: var(--muted); }
+.authors b { color: var(--ink); font-weight: 600; }
+.tldr { margin: 8px 0 12px; font-size: 0.95rem; max-width: 66ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.tag { font: 400 0.76rem/1.3 var(--mono); padding: 4px 8px; border: 1px solid var(--rule); border-radius: 4px; color: var(--muted); background: var(--surface); font-variant-numeric: tabular-nums; }
+.tag.venue { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-wash); font-weight: 500; }
+.tag.review { color: var(--muted); background: transparent; border-style: dashed; }
 
-    .proj{
-      display:flex; flex-direction:column; gap: 10px;
-      padding: 16px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: rgba(0,0,0,.12);
-    }
-    .proj .top{ display:flex; align-items:flex-start; justify-content:space-between; gap: 10px; }
-    .proj h3{ margin: 0; font-size: 15px; }
-    .proj p{ margin: 0; color: var(--muted); font-size: 14px; }
-    .tags{ display:flex; gap: 8px; flex-wrap:wrap; }
-    .tag{
-      font-size: 12px;
-      color: rgba(233,236,255,.9);
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,.04);
-      font-family: var(--mono);
-    }
+.plist { list-style: none; padding: 0; margin: 0; }
+.plist li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 18px; padding-block: 14px; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.plist .yr { font: 400 0.8rem/1.4 var(--mono); color: var(--faint); font-variant-numeric: tabular-nums; }
+.plist .t { margin: 0; font-weight: 500; line-height: 1.4; }
+.plist .a { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+.plist .a b { color: var(--ink); font-weight: 600; }
+.plist .tag { white-space: nowrap; }
+.legend { margin: 18px 0 0; font-size: 0.82rem; color: var(--faint); }
 
-    .footer{
-      margin-top: 24px;
-      color: var(--muted);
-      font-size: 13px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap: 10px;
-      flex-wrap:wrap;
-      opacity:.92;
-    }
-    .sep{ opacity:.55; }
-    .mono{ font-family: var(--mono); }
-  </style>
+/* Experience */
+.rows { list-style: none; padding: 0; margin: 0; }
+.rows li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; padding-block: 12px; border-bottom: 1px solid var(--rule); }
+.rows li:last-child { border-bottom: 0; }
+.when { font: 400 0.82rem/1.6 var(--mono); color: var(--faint); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.rows .role { margin: 0; font-weight: 600; }
+.rows .org { margin: 0; color: var(--muted); font-size: 0.94rem; }
+.rows .desc { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; max-width: 64ch; }
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.pair p { margin: 0; }
+
+footer { border-top: 1px solid var(--rule); padding-block: 28px 48px; color: var(--faint); font-size: 0.85rem; }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .viewer, .viewer-fig figcaption { margin-left: 0; }
+  .themes { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 720px) {
+  .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .bar .mark { display: none; }
+  .bar .wrap { justify-content: center; }
+  .bar nav { gap: 18px; }
+  .hero { padding-block: 36px 40px; }
+  .portrait { width: 80px; height: 80px; }
+  .id { gap: 16px; margin-bottom: 20px; }
+  .sec { padding-block: 40px; }
+  .sec .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .sec-label { position: static; }
+  .plist li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .plist .yr { order: -1; }
+  .plist .tag { justify-self: start; margin-top: 6px; }
+  .rows li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .pair { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
 </head>
-
 <body>
-  <div class="nav">
-    <div class="nav-inner">
-      <div class="brand">
-        <span class="dot"></span>
-        <span>Your Name</span>
-        <span class="sep">/</span>
-        <span class="mono" style="color:var(--muted); font-size:13px;">@your_github</span>
-      </div>
-      <div class="links">
-        <a class="chip" href="#projects">Projects</a>
-        <a class="chip" href="#publications">Publications</a>
-        <a class="chip" href="#experience">Experience</a>
-        <a class="chip" href="#contact">Contact</a>
-        <a class="chip" href="https://github.com/your_github" target="_blank" rel="noreferrer">GitHub ↗</a>
-      </div>
-    </div>
-  </div>
 
+<header class="bar">
   <div class="wrap">
-    <div class="hero">
-      <div class="card">
-        <div class="card-inner">
-          <div class="kicker">Personal Homepage</div>
-          <h1>Your Name</h1>
-          <p class="lead">
-            Short tagline: what you do + your focus. Example:
-            Researcher/Engineer working on <strong>foundation models</strong>,
-            <strong>representation learning</strong>, and <strong>medical imaging</strong>.
-          </p>
-
-          <div class="badges">
-            <span class="badge">NLP</span>
-            <span class="badge">Computer Vision</span>
-            <span class="badge">ML Systems</span>
-            <span class="badge">fMRI</span>
-          </div>
-
-          <div class="actions">
-            <a class="btn primary" href="#contact">Contact</a>
-            <a class="btn" href="assets/CV.pdf" target="_blank" rel="noreferrer">Download CV</a>
-            <a class="btn" href="https://scholar.google.com/" target="_blank" rel="noreferrer">Google Scholar</a>
-            <a class="btn" href="https://www.linkedin.com/in/" target="_blank" rel="noreferrer">LinkedIn</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-inner">
-          <div class="kicker">Now</div>
-          <ul class="list">
-            <li><strong>Affiliation:</strong> Your university / company</li>
-            <li><strong>Interests:</strong> X, Y, Z</li>
-            <li><strong>Seeking:</strong> internships / PhD / collaborators</li>
-            <li><strong>Location:</strong> City, Country</li>
-          </ul>
-          <div style="height:12px"></div>
-          <div class="kicker">Highlights</div>
-          <ul class="list">
-            <li>Built <strong>Project A</strong> that does …</li>
-            <li>Published at <strong>Venue</strong> (Year)</li>
-            <li>Open-sourced tools for …</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div id="projects" class="grid">
-      <div class="card span-12">
-        <div class="card-inner">
-          <div class="section-title">
-            <h2>Projects</h2>
-            <div class="small">Pick 3–6 best ones. Link to repo / demo / paper.</div>
-          </div>
-
-          <div class="grid" style="margin-top:12px;">
-            <div class="proj span-6">
-              <div class="top">
-                <h3>Project One</h3>
-                <a class="chip" href="https://github.com/your_github/project-one" target="_blank" rel="noreferrer">Repo ↗</a>
-              </div>
-              <p>One-liner: what it is + why it matters + your key contribution.</p>
-              <div class="tags">
-                <span class="tag">pytorch</span>
-                <span class="tag">transformer</span>
-                <span class="tag">benchmark</span>
-              </div>
-            </div>
-
-            <div class="proj span-6">
-              <div class="top">
-                <h3>Project Two</h3>
-                <a class="chip" href="https://your-demo-link.com" target="_blank" rel="noreferrer">Demo ↗</a>
-              </div>
-              <p>One-liner: e.g., a pipeline for … with SOTA performance on …</p>
-              <div class="tags">
-                <span class="tag">opencv</span>
-                <span class="tag">3d</span>
-                <span class="tag">systems</span>
-              </div>
-            </div>
-
-            <div class="proj span-6">
-              <div class="top">
-                <h3>Project Three</h3>
-                <a class="chip" href="#" target="_blank" rel="noreferrer">Paper ↗</a>
-              </div>
-              <p>One-liner: method + dataset + results (numbers help).</p>
-              <div class="tags">
-                <span class="tag">foundation-model</span>
-                <span class="tag">fmri</span>
-                <span class="tag">koopman</span>
-              </div>
-            </div>
-
-            <div class="proj span-6">
-              <div class="top">
-                <h3>Project Four</h3>
-                <a class="chip" href="#" target="_blank" rel="noreferrer">Slides ↗</a>
-              </div>
-              <p>One-liner: what you built + scale (users, speedup, etc.).</p>
-              <div class="tags">
-                <span class="tag">java</span>
-                <span class="tag">android</span>
-                <span class="tag">tooling</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
-
-    <div id="publications" class="grid">
-      <div class="card span-8">
-        <div class="card-inner">
-          <div class="section-title">
-            <h2>Publications / Preprints</h2>
-            <div class="small">Reverse chronological.</div>
-          </div>
-          <ul class="list">
-            <li>
-              <strong>Paper Title</strong> — Author1, <strong>Your Name</strong>, Author3.
-              <span class="mono">Venue</span>, 2026.
-              <a class="chip" href="#" target="_blank" rel="noreferrer">PDF</a>
-              <a class="chip" href="#" target="_blank" rel="noreferrer">Code</a>
-            </li>
-            <li>
-              <strong>Another Paper Title</strong> — … <span class="mono">arXiv</span>, 2025.
-              <a class="chip" href="#" target="_blank" rel="noreferrer">arXiv</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="card span-4">
-        <div class="card-inner">
-          <div class="section-title">
-            <h2>News</h2>
-            <div class="small">Optional</div>
-          </div>
-          <ul class="list">
-            <li><strong>Jan 2026:</strong> Released v1.0 of …</li>
-            <li><strong>Dec 2025:</strong> Accepted at …</li>
-            <li><strong>Oct 2025:</strong> Started internship at …</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div id="experience" class="grid">
-      <div class="card span-12">
-        <div class="card-inner">
-          <div class="section-title">
-            <h2>Experience</h2>
-            <div class="small">1–2 lines each. Keep it scannable.</div>
-          </div>
-          <ul class="list">
-            <li><strong>Role</strong>, Organization — What you did + measurable impact. <span class="mono">(2025–2026)</span></li>
-            <li><strong>Research Assistant</strong>, Lab — Built …, improved … by X%. <span class="mono">(2024–2025)</span></li>
-            <li><strong>Teaching / Mentor</strong> — Supported …, led … <span class="mono">(2024)</span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div id="contact" class="grid">
-      <div class="card span-12">
-        <div class="card-inner">
-          <div class="section-title">
-            <h2>Contact</h2>
-            <div class="small">Put the links you actually check.</div>
-          </div>
-          <div class="actions">
-            <a class="btn primary" href="mailto:you@example.com">Email</a>
-            <a class="btn" href="https://github.com/your_github" target="_blank" rel="noreferrer">GitHub</a>
-            <a class="btn" href="https://www.linkedin.com/in/" target="_blank" rel="noreferrer">LinkedIn</a>
-            <a class="btn" href="https://twitter.com/" target="_blank" rel="noreferrer">Twitter/X</a>
-          </div>
-          <p class="lead" style="margin-top:12px;">
-            Tip: 把简历放到 <span class="mono">assets/CV.pdf</span>，然后上面 “Download CV” 就能直接下载。
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer">
-      <div>© <span id="y"></span> Your Name. Built with GitHub Pages.</div>
-      <div class="mono">Last updated: <span id="d"></span></div>
-    </div>
+    <a class="mark" href="#top">Shuheng Cao</a>
+    <nav aria-label="Sections">
+      <a href="#research">Research</a>
+      <a href="#publications">Publications</a>
+      <a href="#experience">Experience</a>
+      <a href="https://scholar.google.com/citations?user=2Xf3HGEAAAAJ&amp;hl=en">Scholar</a>
+      <a href="assets/CV_Shuheng_Cao.pdf">CV</a>
+    </nav>
   </div>
+</header>
 
-  <script>
-    const now = new Date();
-    document.getElementById("y").textContent = now.getFullYear();
-    document.getElementById("d").textContent = now.toISOString().slice(0,10);
-  </script>
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="id">
+          <img class="portrait" src="assets/profile.jpg" alt="Portrait of Shuheng Cao" width="96" height="96">
+          <p class="eyebrow">UC San Diego<br>Mathematics–Computer Science<br>B.S. expected 2027</p>
+        </div>
+        <h1>Shuheng Cao</h1>
+        <p class="thesis">I work on LLM agents for medicine.</p>
+        <p class="bio">I'm a senior at UC San Diego majoring in Mathematics–Computer Science. Lately I've been looking at whether agents can tell when their own work is wrong. Recent projects include medical image segmentation with coding agents, ranking LLM-extracted biomedical entities for expert review, and trust estimation for protein interaction models.</p>
+        <p class="status"><i aria-hidden="true"></i>Applying to PhD programs for Fall 2027</p>
+        <div class="links">
+          <a class="btn" href="mailto:s8cao@ucsd.edu"><span class="mono">s8cao@ucsd.edu</span></a>
+          <a class="btn ghost" href="assets/CV_Shuheng_Cao.pdf">CV (PDF)</a>
+          <a class="btn ghost" href="https://scholar.google.com/citations?user=2Xf3HGEAAAAJ&amp;hl=en">Google Scholar</a>
+          <a class="btn ghost" href="https://www.linkedin.com/in/shuheng-cao-6ba996282/">LinkedIn</a>
+          <!-- Add when ready:
+          <a class="btn ghost" href="https://github.com/YOUR_USERNAME">GitHub</a>
+          -->
+        </div>
+      </div>
+
+      <figure class="viewer-fig">
+        <div class="viewer" role="img" aria-label="Animated toy example: an agent revises its segmentation mask over five rounds and its Dice score goes up.">
+          <canvas id="scan"></canvas>
+          <span class="corner a"></span><span class="corner b"></span><span class="corner c"></span><span class="corner d"></span>
+          <div class="hud tl">Self-review demo<br><span class="dim">Toy example</span></div>
+          <div class="hud tr"><span id="hud-round">Round 0 / 5</span></div>
+          <div class="hud bl"><span class="key"><b class="r"></b>Reference</span><span class="key"><b class="p"></b>Agent mask</span></div>
+          <div class="hud br"><span class="dim">Dice</span><br><span class="big" id="hud-dice">0.000</span></div>
+        </div>
+        <figcaption>A toy example of an agent revising its segmentation over five rounds. Yellow is the reference, cyan is the agent's mask.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" id="research">
+    <div class="wrap">
+      <div class="sec-label"><h2>Research</h2></div>
+      <div class="themes">
+        <div class="theme">
+          <h4>Medical AI agents</h4>
+          <p>LLM and coding agents that build and run medical imaging and clinical data pipelines.</p>
+          <p class="refs">Segmentation agents · CyberNeuro</p>
+        </div>
+        <div class="theme">
+          <h4>Agents checking their own work</h4>
+          <p>When an agent revises its output, it needs some way to tell whether the revision helped. I want to know what that signal can be when there's no ground truth.</p>
+          <p class="refs">Segmentation agents · PAVER · CurriculumWorldBench</p>
+        </div>
+        <div class="theme">
+          <h4>Reliability under shift</h4>
+          <p>Estimating when a model's prediction shouldn't be trusted, especially on data unlike its training set.</p>
+          <p class="refs">TrustPPI · CertBind · RCShift</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="publications">
+    <div class="wrap">
+      <div class="sec-label"><h2>Publications</h2><p>13 papers · 4 published</p></div>
+      <div>
+        <h3 class="sub">Selected</h3>
+
+        <article class="pub">
+          <h4>Medical Image Segmentation Is Now Just Another Coding Task</h4>
+          <p class="authors"><b>Shuheng Cao</b>, Ruiqi Chen, Qizhen Lan, et al.</p>
+          <p class="tldr">Coding agents (Claude Code, Codex CLI) get a task description, labeled data and a CPU, and write segmenters that come close to nnU-Net. We also measure how well they fix their own masks, with and without feedback on mask quality.</p>
+          <ul class="tags"><li class="tag review">Under review</li><li class="tag">99% of nnU-Net Dice on 2D tasks</li><li class="tag">13 tasks · 4 modalities</li></ul>
+        </article>
+
+        <article class="pub">
+          <h4>TrustPPI: Deformation Stability as a Model-Agnostic Trust Signal for Protein-Protein Interaction Prediction</h4>
+          <p class="authors">Zhaoxiang Feng*, Mingyang Yao*, <b>Shuheng Cao*</b>, et al.</p>
+          <p class="tldr">Uses deformation stability of protein representations to estimate how reliable a PPI prediction is when the test species differs from training. Works with any predictor.</p>
+          <ul class="tags"><li class="tag venue">KDD 2026</li><li class="tag">Error detection AUROC 0.66–0.83</li><li class="tag">Up to 3.5× faster experiment selection</li></ul>
+        </article>
+
+        <article class="pub">
+          <h4>PAVER: Turning Multi-LLM Agreement into Higher-Yield Biomedical Review Queues</h4>
+          <p class="authors"><b>Shuheng Cao</b>, Ruiqi Chen, Renjie Cao, et al.</p>
+          <p class="tldr">Eight LLMs extract biomedical entities, and PAVER ranks the candidates so experts review the likely-correct ones first.</p>
+          <ul class="tags"><li class="tag review">Under review</li><li class="tag">8 LLMs · 23,700 candidates</li><li class="tag">5 biomedical NER datasets</li></ul>
+        </article>
+
+        <article class="pub">
+          <h4>CurriculumWorldBench: Benchmarking Autonomous Reconstruction of Executable University Curricula from the Web</h4>
+          <p class="authors"><b>Shuheng Cao</b>, et al.</p>
+          <p class="tldr">A benchmark where web agents rebuild a university program's requirements as executable rules from the school's website.</p>
+          <ul class="tags"><li class="tag review">Under review</li><li class="tag">735 curricula</li><li class="tag">111 institutions</li></ul>
+        </article>
+
+        <h3 class="sub gap">All papers</h3>
+        <ul class="plist">
+          <li><span class="yr">2026</span><div><p class="t">KNOWPLAN: Knowledge-Driven AI Agents for Smart Degree Pathway Planning</p><p class="a"><b>Shuheng Cao*</b>, Weijia Zhang*, Jiaqi Wu, et al.</p></div><span class="tag review">Under review</span></li>
+          <li><span class="yr">2026</span><div><p class="t">CertBind: From Multimodal Connectivity to Certifiable Retrieval Decisions</p><p class="a"><b>Shuheng Cao</b>, Zhenhao Zhang, Ruiqi Chen, et al.</p></div><span class="tag review">Under review</span></li>
+          <li><span class="yr">2026</span><div><p class="t">RCShift: Certifying When Partial Linkage Suffices for Finite-Sample Decisions</p><p class="a"><b>Shuheng Cao</b>, Ruiqi Chen, Zhenhao Zhang, et al.</p></div><span class="tag review">Under review</span></li>
+          <li><span class="yr">2026</span><div><p class="t">When Unpaired Sets Support Shared-Corruption Calibration: Moment Geometry and Two-Sample Precision</p><p class="a"><b>Shuheng Cao*</b>, Zhenhao Zhang*, Ruiqi Chen*, et al.</p></div><span class="tag review">Manuscript</span></li>
+          <li><span class="yr">2026</span><div><p class="t">SeeingEye: Agentic Information Flow Unlocks Multimodal Reasoning in Text-Only LLMs</p><p class="a">Weijia Zhang, <b>Shuheng Cao</b>, Zijia Liu, et al.</p></div><span class="tag review">Under review</span></li>
+          <li><span class="yr">2026</span><div><p class="t"><a href="https://arxiv.org/abs/2607.28841">CyberNeuro: A Privacy-Preserving Agentic Workbench for Cohort-Scale Brain Imaging and Clinical Data Analysis</a></p><p class="a">Ran Ren, Junhong Tong, …, <b>Shuheng Cao</b>, et al.</p></div><span class="tag">arXiv</span></li>
+          <li><span class="yr">2026</span><div><p class="t">Where Does the Human End? Creative Agency with Generative AI across Five Years of Chinese Digital Painting</p><p class="a">Yibo Meng*, Ruiqi Chen*, <b>Shuheng Cao</b>, et al.</p></div><span class="tag venue">ACM HAI 2026</span></li>
+          <li><span class="yr">2025</span><div><p class="t">Mobile Vision for Algal Bloom Probe</p><p class="a">Yang Cai, <b>Shuheng Cao</b>, Kevin Do, et al.</p></div><span class="tag venue">AHFE 2025</span></li>
+          <li><span class="yr">2022</span><div><p class="t">Multi-channel Medical Image Segmentation Method in Hessian Domain</p><p class="a"><b>Shuheng Cao</b>, Ethan Yu, Aidan Clarke, et al.</p></div><span class="tag venue">SPIE Medical Imaging 2022</span></li>
+        </ul>
+        <p class="legend">* Equal contribution.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="experience">
+    <div class="wrap">
+      <div class="sec-label"><h2>Experience</h2><p>2023 – now</p></div>
+      <div>
+        <ul class="rows">
+          <li><span class="when">Aug 2026 – now</span><div><p class="role">Member</p><p class="org"><a href="https://openenvision.org/team.html">OpenEnvision</a></p></div></li>
+          <li><span class="when">Jun – Aug 2026</span><div><p class="role">Research Technician</p><p class="org">ACM Lab, University of North Carolina at Chapel Hill</p></div></li>
+          <li><span class="when">Jun 2025 – Jun 2026</span><div><p class="role">Research Assistant</p><p class="org">Visual Intelligence Inc.</p></div></li>
+          <li><span class="when">Sep 2023 – Jun 2025</span><div><p class="role">Student Researcher</p><p class="org">Qualcomm Institute (Calit2), UC San Diego</p></div></li>
+        </ul>
+
+        <h3 class="sub gap">Engineering projects</h3>
+        <ul class="rows">
+          <li><span class="when">2023 – 2025</span><div><p class="role">Mobile vision for algal bloom monitoring</p><p class="desc">Image analysis for a phone-based microscope that monitors harmful algal blooms, with NOAA.</p></div></li>
+          <li><span class="when">2023 – 2025</span><div><p class="role">Laparoscopic surgical training</p><p class="desc">Detected and tracked Calot's triangle in laparoscopic video for a surgical training app. Demoed live at Stanford SAVE.</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="more">
+    <div class="wrap">
+      <div class="sec-label"><h2>Education &amp; service</h2></div>
+      <div class="pair">
+        <div>
+          <h3 class="sub">Education</h3>
+          <p><b>B.S. Mathematics–Computer Science</b></p>
+          <p class="authors">University of California, San Diego · expected June 2027</p>
+        </div>
+        <div>
+          <h3 class="sub">Reviewing</h3>
+          <p>NeurIPS 2026 · EMNLP 2026 · ICLR 2026</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Shuheng Cao</span>
+    <span>Last updated November 2026</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scan');
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  const hudRound = document.getElementById('hud-round');
+  const hudDice = document.getElementById('hud-dice');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TAU = Math.PI * 2;
+  const ROUNDS = 5;
+
+  // Seeded random numbers so the "scan" looks the same on every visit.
+  let seed = 41;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // Shapes in normalized coordinates (0..1), star-shaped around a center.
+  const C = { x: 0.46, y: 0.53 }, R = 0.19;
+  const ref = th => R * (1 + 0.13 * Math.sin(2 * th + 0.6) + 0.07 * Math.sin(3 * th + 2.1) + 0.035 * Math.sin(5 * th + 0.3));
+  const wrapAng = d => Math.atan2(Math.sin(d), Math.cos(d));
+  const bump = (th, mu, sd) => Math.exp(-(wrapAng(th - mu) ** 2) / (2 * sd * sd));
+  const err0 = th => 0.8 * bump(th, 0.1, 0.34) - 0.7 * bump(th, 3.7, 0.5) + 0.1 * Math.sin(7 * th + 1) + 0.08;
+  const decay = k => Math.pow(0.6, k);
+  const pred = (th, k) => ref(th) * (1 + err0(th) * decay(k));
+
+  // Scan texture, drawn once.
+  const N = 320;
+  const tex = document.createElement('canvas');
+  tex.width = tex.height = N;
+  const t = tex.getContext('2d');
+  let g = t.createRadialGradient(N * 0.5, N * 0.5, N * 0.04, N * 0.5, N * 0.5, N * 0.7);
+  g.addColorStop(0, '#3b4549'); g.addColorStop(0.55, '#1c2427'); g.addColorStop(1, '#05080a');
+  t.fillStyle = g; t.fillRect(0, 0, N, N);
+  for (let i = 0; i < 22; i++) {
+    const x = N * (0.1 + 0.8 * rnd()), y = N * (0.1 + 0.8 * rnd()), r = N * (0.05 + 0.17 * rnd());
+    const light = rnd() < 0.55, a = 0.05 + 0.13 * rnd();
+    const col = light ? '170,186,191' : '4,7,9';
+    const gg = t.createRadialGradient(x, y, 0, x, y, r);
+    gg.addColorStop(0, `rgba(${col},${a})`); gg.addColorStop(1, `rgba(${col},0)`);
+    t.fillStyle = gg; t.beginPath(); t.arc(x, y, r, 0, TAU); t.fill();
+  }
+  // The structure being segmented: a brighter region with soft edges.
+  const shapePath = (c2, f, scale) => {
+    c2.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const th = (i / 180) * TAU, r = f(th) * scale;
+      const x = (C.x + r * Math.cos(th)) * N, y = (C.y + r * Math.sin(th)) * N;
+      i ? c2.lineTo(x, y) : c2.moveTo(x, y);
+    }
+    c2.closePath();
+  };
+  for (let s = 1.12; s >= 0.7; s -= 0.06) {
+    shapePath(t, ref, s);
+    t.fillStyle = `rgba(196,210,214,${s > 1 ? 0.035 : 0.06})`;
+    t.fill();
+  }
+  const img = t.getImageData(0, 0, N, N), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rnd() - 0.5) * 30;
+    d[i] = Math.max(0, Math.min(255, d[i] + n));
+    d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+    d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+  }
+  t.putImageData(img, 0, 0);
+
+  // Dice from a sampling grid, computed exactly from the two contours.
+  const M = 130, pts = [];
+  for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) {
+    const x = 0.02 + 0.96 * (i + 0.5) / M - C.x, y = 0.02 + 0.96 * (j + 0.5) / M - C.y;
+    const th = Math.atan2(y, x), r = Math.hypot(x, y);
+    pts.push([r, ref(th), ref(th) * err0(th)]);
+  }
+  const dice = k => {
+    const dk = decay(k); let a = 0, b = 0, both = 0;
+    for (const [r, rr, re] of pts) {
+      const inA = r < rr, inB = r < rr + re * dk;
+      if (inA) a++; if (inB) b++; if (inA && inB) both++;
+    }
+    return (2 * both) / (a + b);
+  };
+
+  let W = 0, H = 0, dpr = 1;
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(rect.width * dpr)); H = Math.max(1, Math.round(rect.height * dpr));
+    canvas.width = W; canvas.height = H;
+  };
+
+  const contour = (f, color, width, fill) => {
+    ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const th = (i / 240) * TAU, r = f(th);
+      const x = (C.x + r * Math.cos(th)) * W, y = (C.y + r * Math.sin(th)) * H;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.lineWidth = width * dpr; ctx.strokeStyle = color; ctx.stroke();
+  };
+
+  const draw = (k, alpha) => {
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(tex, 0, 0, W, H);
+    ctx.globalAlpha = alpha;
+    contour(th => pred(th, k), '#4fd8e0', 2, 'rgba(79,216,224,0.16)');
+    ctx.globalAlpha = 1;
+    contour(ref, '#f2c94c', 1.4, null);
+    hudDice.textContent = dice(k).toFixed(3);
+  };
+
+  // Timeline: hold each round, ease to the next, then start over.
+  const HOLD = 1500, MOVE = 950, END = 2600, FADE = 450;
+  const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const cycle = ROUNDS * (HOLD + MOVE) + END + FADE;
+  const frame = ms => {
+    const tt = ms % cycle;
+    let k, alpha = 1;
+    const step = HOLD + MOVE, n = Math.floor(tt / step);
+    if (n < ROUNDS) {
+      const local = tt - n * step;
+      k = local < HOLD ? n : n + ease((local - HOLD) / MOVE);
+    } else {
+      k = ROUNDS;
+      const rest = tt - ROUNDS * step;
+      if (rest > END) alpha = 1 - (rest - END) / FADE;
+    }
+    hudRound.textContent = `Round ${Math.round(k)} / ${ROUNDS}`;
+    draw(k, alpha);
+  };
+
+  let running = false, visible = true, start = null;
+  const loop = now => {
+    if (!running) return;
+    if (start === null) start = now;
+    frame(now - start);
+    requestAnimationFrame(loop);
+  };
+  const setRunning = on => {
+    if (on && !running) { running = true; requestAnimationFrame(loop); }
+    if (!on) running = false;
+  };
+
+  resize();
+  if (reduce) {
+    hudRound.textContent = `Round ${ROUNDS} / ${ROUNDS}`;
+    draw(ROUNDS, 1);
+  } else {
+    frame(0);
+    setRunning(true);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => { visible = es[0].isIntersecting; setRunning(visible); }).observe(canvas);
+    }
+  }
+  window.addEventListener('resize', () => {
+    resize();
+    if (reduce) draw(ROUNDS, 1); else if (!running) frame(0);
+  });
+})();
+</script>
 </body>
 </html>
